@@ -3,12 +3,12 @@
 (() => {
 const CDN = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14';
 const MODEL_URL = 'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task';
-const KEY = 'jarvis-goz-model-v2', CKEY = 'jarvis-goz-ayar';
+const KEY = 'jarvis-goz-model-v3', CKEY = 'jarvis-goz-ayar';
 const $ = id => document.getElementById(id);
 const oku = k => { try{ return JSON.parse(localStorage.getItem(k) || 'null') || {}; }catch(e){ return {}; } };
 const ayar = Object.assign({hiz: .3, blink: 300}, oku(CKEY));
 const kayitli = oku(KEY);
-const S = {run:false, ctl:false, cal:false, collect:false, lm:null, stream:null, raf:0, model: kayitli.wx ? kayitli : null,
+const S = {run:false, ctl:false, cal:false, collect:false, lm:null, stream:null, raf:0, model: (kayitli.wx && kayitli.wx.length === 11) ? kayitli : null, veri:null, last:null,
            hist:[], sx:.5, sy:.5, closedAt:0, frozen:null, lastClick:0, samples:[], lastT:-1};
 
 document.body.insertAdjacentHTML('beforeend', `
@@ -48,7 +48,7 @@ function oznitelik(p){
     return [((C.x-A.x)*dx+(C.y-A.y)*dy)/(w*w), ((C.x-mx)*-dy+(C.y-my)*dx)/(w*w)]; };
   const L = g(33,133,468), R = g(362,263,473);
   const mx=(p[33].x+p[263].x)/2, my=(p[33].y+p[263].y)/2, fw=Math.abs(p[263].x-p[33].x)||1e-6;
-  return [1, (L[0]+R[0])/2, (L[1]+R[1])/2, (p[1].x-mx)/fw, (p[1].y-my)/fw, mx, my, Math.atan2(p[263].y-p[33].y, p[263].x-p[33].x)];
+  return [1, (L[0]+R[0])/2, (L[1]+R[1])/2, (p[1].x-mx)/fw, (p[1].y-my)/fw, mx, my, Math.atan2(p[263].y-p[33].y, p[263].x-p[33].x), ((L[0]+R[0])/2)**2, ((L[1]+R[1])/2)**2, ((L[0]+R[0])/2)*((L[1]+R[1])/2)];
 }
 function egit(D){
   const n = D[0].f.length, mu = Array(n).fill(0), sd = Array(n).fill(1);
@@ -86,6 +86,7 @@ function dongu(){
   const sc = n => { const c = bs.find(x => x.categoryName === n); return c ? c.score : 0; };
   const blink = (sc('eyeBlinkLeft') + sc('eyeBlinkRight')) / 2;
   if(S.collect && blink < .25) S.samples.push(f);
+  if(blink < .25) S.last = f;
   if(S.cal) return;
   if(Math.abs(p[263].x - p[33].x) < .12){ durum('Biraz kameraya yaklaş.'); }
   if(!S.model){ durum('Yüz algılandı. Şimdi KALİBRE ET.'); return; }
@@ -113,18 +114,18 @@ const bekle = ms => new Promise(r => setTimeout(r, ms));
 async function kalibre(){
   if(!S.run || S.cal) return;
   S.cal = true; S.ctl = false; butonlar();
-  const H = $('gozHedef'), veri = [], hedefler = [[.08,.1],[.5,.1],[.92,.1],[.08,.5],[.5,.5],[.92,.5],[.08,.9],[.5,.9],[.92,.9]];
+  const H = $('gozHedef'), veri = [], hedefler = []; [.08,.36,.64,.92].forEach((y,r) => { const xs = [.06,.28,.5,.72,.94]; (r%2 ? xs.slice().reverse() : xs).forEach(x => hedefler.push([x,y])); });
   $('gozPanel').hidden = true; H.hidden = false;
   for(let i=0; i<hedefler.length && S.cal; i++){
     const [x,y] = hedefler[i]; H.style.left = x*100+'vw'; H.style.top = y*100+'vh'; H.textContent = i+1;
-    await bekle(900); S.samples = []; S.collect = true; await bekle(1100); S.collect = false;
+    await bekle(700); S.samples = []; S.collect = true; await bekle(900); S.collect = false;
     if(S.samples.length < 8){ S.cal = false; durum('Yüz algılanmadı, tekrar kalibre et.'); break; }
     S.samples.forEach(f => veri.push({f, x, y}));
   }
   H.hidden = true; $('gozPanel').hidden = false;
   if(S.cal){
     const m = egit(veri);
-    if(m){ S.model = m; localStorage.setItem(KEY, JSON.stringify(m)); durum('Kalibrasyon tamam · ortalama sapma ≈ %' + (m.err*100).toFixed(1) + (m.err < .06 ? ' (iyi)' : ' (yüksek — daha aydınlık ortamda, başını sabit tutarak tekrarla)')); }
+    if(m){ S.veri = veri; S.model = m; localStorage.setItem(KEY, JSON.stringify(m)); durum('Kalibrasyon tamam · ortalama sapma ≈ %' + (m.err*100).toFixed(1) + (m.err < .06 ? ' (iyi)' : ' (yüksek — daha aydınlık ortamda, başını sabit tutarak tekrarla)')); }
     else durum('Kalibrasyon hesaplanamadı, tekrar dene.');
   }
   S.cal = false; butonlar();
@@ -158,6 +159,14 @@ $('gzHiz').oninput = e => { ayar.hiz = +e.target.value; kaydet(); };
 $('gzBlink').oninput = e => { ayar.blink = +e.target.value; $('gzBlinkV').textContent = ayar.blink; kaydet(); };
 const nav = $('gozNav'); if(nav) nav.addEventListener('click', e => { e.preventDefault(); $('gozPanel').hidden = false; });
 document.addEventListener('keydown', e => { if(e.altKey && e.key.toLowerCase() === 'g') kontrolDegistir(); if(e.key === 'Escape' && S.cal) S.cal = false; });
+// Gerçek fare tıklaması = ek düzeltme: tıkladığın yere baktığını varsayıp modeli geliştirir
+document.addEventListener('click', e => {
+  if(!e.isTrusted || !S.ctl || !S.model || !S.last || !S.veri) return;
+  const x = e.clientX/innerWidth, y = e.clientY/innerHeight;
+  for(let k=0;k<6;k++) S.veri.push({f:S.last, x, y});
+  if(S.veri.length > 3000) S.veri.splice(0, S.veri.length-3000);
+  const m = egit(S.veri); if(m){ S.model = m; localStorage.setItem(KEY, JSON.stringify(m)); }
+}, true);
 window.addEventListener('beforeunload', dur);
 butonlar();
 })();
