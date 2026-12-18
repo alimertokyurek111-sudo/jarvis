@@ -49,3 +49,12 @@ function sesModeliSec(id, dene){
 if('speechSynthesis' in window) speechSynthesis.onvoiceschanged = sesBilgiYaz;
 sesKartlariCiz();
 document.getElementById('sesTest').onclick = () => speak('Merhaba, ben JARVIS. Sesimin tonu ve hızı böyle.');
+// ---- Araya girme (konuşurken susma) ----
+function sesKonusuyorMu(){ return 'speechSynthesis' in window && speechSynthesis.speaking; }
+function susturKonusma(){ try{ speechSynthesis.cancel(); }catch(e){} }
+function yankiMi(t){
+  const n = s => s.toLocaleLowerCase('tr-TR').replace(/[^a-zçğıöşü0-9\s]/g, '').split(/\s+/).filter(Boolean);
+  const a = new Set(n(lastAiText || '')), w = n(t);
+  return w.length > 0 && w.filter(x => a.has(x)).length / w.length >= 0.6;
+}
+document.addEventListener('keydown', e => { if(e.key === 'Escape') susturKonusma(); });
