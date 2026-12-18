@@ -64,10 +64,14 @@ function initRecognition(){
   const r = new SR();
   r.lang = 'tr-TR';
   r.continuous = true;
-  r.interimResults = false;
+  r.interimResults = true;
   r.onresult = (e) => {
-    const text = e.results[e.results.length-1][0].transcript.trim();
-    if(text) sesGirdisi(text);
+    for(let i = e.resultIndex; i < e.results.length; i++){
+      const res = e.results[i], text = res[0].transcript.trim();
+      if(!text) continue;
+      if(sesKonusuyorMu() && !yankiMi(text)) susturKonusma(); // sen konuşunca sus
+      if(res.isFinal) sesGirdisi(text);
+    }
   };
   r.onerror = (e) => { console.warn('recognition error', e.error); };
   r.onend = () => { if(listening){ try{ r.start(); }catch(e){} } };
