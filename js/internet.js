@@ -1,5 +1,21 @@
 /* JARVIS — İnternet araması, spor ve haber cevapları */
-const ARAMA_RE = /bug[üu]n|d[üu]n\b|bu hafta|bu ay|son dakika|haber|güncel|şu an|şimdi|dolar|euro|sterlin|alt[ıi]n|borsa|bitcoin|maç|skor|kim kazand[ıi]|fiyat|son durum|ne oldu|açıklad[ıi]|seçim|internette ara|internette|webde|web'de|google'da|google da|araştır|araştırma yap|kimdir|nedir|hakkında bilgi|bilgi ver|nasıl çalışır|kaç yılında|ne zaman bulundu/;
+const ARAMA_RE = /bug[üu]n|d[üu]n\b|bu hafta|bu ay|son dakika|haber|güncel|şu an|şimdi|dolar|euro|sterlin|alt[ıi]n|borsa|bitcoin|maç|skor|kim kazand[ıi]|fiyat|son durum|ne oldu|açıklad[ıi]|seçim|internette ara|internette|webde|web'de|google'da|google da|araştır|araştırma yap|kimdir|nedir|hakkında bilgi|bilgi ver|nasıl çalışır|kaç yılında|ne zaman bulundu|gündem|neler oluyor|ne var ne yok|gelişme|trend|çıktı mı|ne kadar|kaç tl|kaç lira|vizyon|transfer|puan durumu|deprem|başkan|cumhurbaşkan/;
+const GUNDEM_RE = /gündem|neler oluyor|ne var ne yok|son gelişme|dünyada ne oluyor/;
+const FIL = new Set(['jarvis','naber','söyle','söylesene','anlat','anlatsana','bana','bak','şöyle','diyorum','diyom','lütfen','hadi','kanka','abi','ya','yani']);
+const sorguTemizle = t => t.toLocaleLowerCase('tr-TR').replace(/[?!.,;:'"]/g, ' ').split(/\s+/).filter(w => w && !FIL.has(w)).join(' ');
+async function aramaYap(sorgular){
+  const liste = await Promise.all(sorgular.map(internetAra));
+  const m = {ok:false, sonuclar:[], haberler:[], spor:[], doviz:''}, gor = new Set();
+  const ekle = (hedef, arr) => (arr || []).forEach(x => { const k = x.link || x.baslik; if(!gor.has(k)){ gor.add(k); hedef.push(x); } });
+  liste.forEach(d => {
+    if(!d) return;
+    if(d.ok) m.ok = true;
+    ekle(m.sonuclar, d.sonuclar); ekle(m.haberler, d.haberler);
+    if(!m.spor.length) m.spor = d.spor || [];
+    if(d.doviz && !m.doviz) m.doviz = d.doviz;
+  });
+  return m;
+}
 async function internetAra(q){
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 20000);
