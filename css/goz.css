@@ -1,0 +1,22 @@
+#gozImlec{position:fixed;left:50vw;top:50vh;width:30px;height:30px;margin:-15px 0 0 -15px;border:2px solid #62eaff;border-radius:50%;box-shadow:0 0 14px #36cfff,inset 0 0 8px #36cfff;z-index:2147483646;pointer-events:none;display:none;transition:border-color .12s,transform .12s}
+#gozImlec.acik{display:block}
+#gozImlec:before,#gozImlec:after{content:"";position:absolute;background:#8ff4ff}
+#gozImlec:before{width:2px;height:44px;left:12px;top:-8px}
+#gozImlec:after{height:2px;width:44px;top:12px;left:-8px}
+#gozImlec.kapali{transform:scale(.7);border-color:#ffb454}
+#gozImlec.hazir{border-color:#5df2bd;box-shadow:0 0 18px #5df2bd}
+.gz-halka{position:fixed;width:20px;height:20px;margin:-10px 0 0 -10px;border:3px solid #5df2bd;border-radius:50%;z-index:2147483646;pointer-events:none;animation:gzh .5s ease-out forwards}
+@keyframes gzh{to{transform:scale(3.2);opacity:0}}
+#gozHedef{position:fixed;z-index:2147483647;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;border:2px solid #72eaff;background:#07314b;color:#fff;font:700 18px sans-serif;display:grid;place-items:center;box-shadow:0 0 24px #38dfff;pointer-events:none;animation:gzp 1s infinite}
+#gozHedef[hidden],#gozPanel[hidden]{display:none}
+@keyframes gzp{50%{transform:scale(1.25)}}
+#gozDock{position:fixed;right:16px;bottom:16px;z-index:2147483645;width:46px;height:46px;border-radius:50%;border:1px solid #47dfff;background:#06243a;color:#c9f6ff;font-size:22px;cursor:pointer;box-shadow:0 0 18px #167fa555}
+#gozDock.on{background:#07533f;border-color:#5df2bd}
+#gozPanel{position:fixed;right:16px;bottom:70px;width:290px;z-index:2147483645;padding:12px;border:1px solid #1d5f7c;border-radius:12px;background:#041827f2;color:#cdefff;font:13px Segoe UI,Arial;display:flex;flex-direction:column;gap:8px}
+#gozPanel .gz-bas{display:flex;justify-content:space-between;align-items:center;color:#5ce8ff;letter-spacing:2px}
+#gozPanel button{padding:8px;border:1px solid #2a89ad;border-radius:8px;background:#06243a;color:#c9f6ff;cursor:pointer;font:inherit}
+#gozPanel button:disabled{opacity:.4;cursor:not-allowed}
+#gozPanel .gz-satir{display:flex;gap:6px}#gozPanel .gz-satir button{flex:1}
+#gozPanel video{width:100%;border-radius:8px;transform:scaleX(-1);background:#000;max-height:150px;object-fit:cover}
+#gozPanel label{display:flex;flex-direction:column;gap:2px}
+#gozPanel small{opacity:.65}

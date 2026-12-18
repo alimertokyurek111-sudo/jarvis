@@ -1,0 +1,7 @@
+.ses-modelleri{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;margin:8px 0}
+.ses-kart{text-align:left;padding:10px;border:1px solid rgba(80,195,240,.25);border-radius:10px;background:rgba(6,30,48,.6);color:#cdefff;cursor:pointer;font:inherit}
+.ses-kart b{display:block;letter-spacing:2px;color:#5ce8ff}
+.ses-kart small{opacity:.7}
+.ses-kart.aktif{border-color:#5df2bd;box-shadow:0 0 14px #5df2bd55}
+.ses-kart.aktif b{color:#5df2bd}
+.ses-bilgi{font-size:12px;opacity:.7;margin:4px 0 8px}
