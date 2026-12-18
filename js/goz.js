@@ -1,5 +1,5 @@
 /* JARVIS GÖZ KONTROLÜ — gözünle bak, imleç oraya gitsin; göz kırpınca sol tık.
-   Not: tarayıcı güvenliği gereği imleç/tık sadece bu sayfanın içinde çalışır (Windows masaüstünü kontrol edemez). */
+   Not: tarayıcı güvenliği gereği imleç/tık sadece bu sayfanın içinde çalışır. */
 (() => {
 const CDN = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14';
 const MODEL_URL = 'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task';
@@ -8,7 +8,8 @@ const $ = id => document.getElementById(id);
 const oku = k => { try{ return JSON.parse(localStorage.getItem(k) || 'null') || {}; }catch(e){ return {}; } };
 const ayar = Object.assign({hiz: .3, blink: 300}, oku(CKEY));
 const kayitli = oku(KEY);
-const S = {run:false, ctl:false, cal:false, collect:false, lm:null, stream:null, raf:0, model: (kayitli.wx && kayitli.wx.length === 11) ? kayitli : null, veri:null, last:null,
+const S = {run:false, ctl:false, cal:false, collect:false, lm:null, stream:null, raf:0,
+           model: (kayitli.wx && kayitli.wx.length === 11) ? kayitli : null, veri:null, last:null,
            hist:[], sx:.5, sy:.5, closedAt:0, frozen:null, lastClick:0, samples:[], lastT:-1};
 
 document.body.insertAdjacentHTML('beforeend', `
@@ -42,13 +43,13 @@ function coz(A, b){
   }
   return m.map(r => r[n]);
 }
-// Gözün özellikleri: iris konumu (göz köşelerine göre) + baş pozu
+// Gözün özellikleri: iris konumu (göz köşelerine göre) + baş pozu + eğri terimleri
 function oznitelik(p){
   const g = (a,b,c) => { const A=p[a],B=p[b],C=p[c],dx=B.x-A.x,dy=B.y-A.y,w=Math.hypot(dx,dy)||1e-6,mx=(A.x+B.x)/2,my=(A.y+B.y)/2;
     return [((C.x-A.x)*dx+(C.y-A.y)*dy)/(w*w), ((C.x-mx)*-dy+(C.y-my)*dx)/(w*w)]; };
-  const L = g(33,133,468), R = g(362,263,473);
+  const L = g(33,133,468), R = g(362,263,473), h = (L[0]+R[0])/2, v = (L[1]+R[1])/2;
   const mx=(p[33].x+p[263].x)/2, my=(p[33].y+p[263].y)/2, fw=Math.abs(p[263].x-p[33].x)||1e-6;
-  return [1, (L[0]+R[0])/2, (L[1]+R[1])/2, (p[1].x-mx)/fw, (p[1].y-my)/fw, mx, my, Math.atan2(p[263].y-p[33].y, p[263].x-p[33].x), ((L[0]+R[0])/2)**2, ((L[1]+R[1])/2)**2, ((L[0]+R[0])/2)*((L[1]+R[1])/2)];
+  return [1, h, v, (p[1].x-mx)/fw, (p[1].y-my)/fw, mx, my, Math.atan2(p[263].y-p[33].y, p[263].x-p[33].x), h*h, v*v, h*v];
 }
 function egit(D){
   const n = D[0].f.length, mu = Array(n).fill(0), sd = Array(n).fill(1);
@@ -85,7 +86,7 @@ function dongu(){
   const bs = (r.faceBlendshapes && r.faceBlendshapes[0]) ? r.faceBlendshapes[0].categories : [];
   const sc = n => { const c = bs.find(x => x.categoryName === n); return c ? c.score : 0; };
   const blink = (sc('eyeBlinkLeft') + sc('eyeBlinkRight')) / 2;
-  if(S.collect && blink < .25) S.samples.push(f);
+  if(S.collect && blink < .5) S.samples.push(f);
   if(blink < .25) S.last = f;
   if(S.cal) return;
   if(Math.abs(p[263].x - p[33].x) < .12){ durum('Biraz kameraya yaklaş.'); }
@@ -114,19 +115,23 @@ const bekle = ms => new Promise(r => setTimeout(r, ms));
 async function kalibre(){
   if(!S.run || S.cal) return;
   S.cal = true; S.ctl = false; butonlar();
-  const H = $('gozHedef'), veri = [], hedefler = []; [.08,.36,.64,.92].forEach((y,r) => { const xs = [.06,.28,.5,.72,.94]; (r%2 ? xs.slice().reverse() : xs).forEach(x => hedefler.push([x,y])); });
+  const H = $('gozHedef'), veri = [], hedefler = [];
+  [.08,.36,.64,.92].forEach((y,r) => { const xs = [.06,.28,.5,.72,.94]; (r%2 ? xs.slice().reverse() : xs).forEach(x => hedefler.push([x,y])); });
   $('gozPanel').hidden = true; H.hidden = false;
+  let atlanan = 0;
   for(let i=0; i<hedefler.length && S.cal; i++){
     const [x,y] = hedefler[i]; H.style.left = x*100+'vw'; H.style.top = y*100+'vh'; H.textContent = i+1;
-    await bekle(700); S.samples = []; S.collect = true; await bekle(900); S.collect = false;
-    if(S.samples.length < 8){ S.cal = false; durum('Yüz algılanmadı, tekrar kalibre et.'); break; }
+    await bekle(700); S.samples = []; S.collect = true; await bekle(900);
+    for(let t=0; t<25 && S.cal && S.samples.length < 12; t++) await bekle(100); // veri azsa biraz daha bekle
+    S.collect = false;
+    if(S.samples.length < 4){ atlanan++; continue; } // bu noktayı atla, kalibrasyonu durdurma
     S.samples.forEach(f => veri.push({f, x, y}));
   }
   H.hidden = true; $('gozPanel').hidden = false;
   if(S.cal){
-    const m = egit(veri);
-    if(m){ S.veri = veri; S.model = m; localStorage.setItem(KEY, JSON.stringify(m)); durum('Kalibrasyon tamam · ortalama sapma ≈ %' + (m.err*100).toFixed(1) + (m.err < .06 ? ' (iyi)' : ' (yüksek — daha aydınlık ortamda, başını sabit tutarak tekrarla)')); }
-    else durum('Kalibrasyon hesaplanamadı, tekrar dene.');
+    const m = veri.length >= 100 ? egit(veri) : null;
+    if(m){ S.veri = veri; S.model = m; localStorage.setItem(KEY, JSON.stringify(m)); durum('Kalibrasyon tamam · ortalama sapma ≈ %' + (m.err*100).toFixed(1) + (atlanan ? ' · ' + atlanan + ' nokta atlandı' : '') + (m.err < .06 ? ' (iyi)' : ' (yüksek — daha aydınlık ortamda, başını sabit tutarak tekrarla)')); }
+    else durum('Yeterli veri toplanamadı (' + atlanan + ' nokta atlandı). Işığı artır, yüzün tam kadrajda olsun, tekrar dene.');
   }
   S.cal = false; butonlar();
 }
@@ -169,4 +174,6 @@ document.addEventListener('click', e => {
 }, true);
 window.addEventListener('beforeunload', dur);
 butonlar();
+// El kontrolü dosyasını otomatik yükle (js/el.js)
+const elJs = document.createElement('script'); elJs.src = 'js/el.js'; document.body.append(elJs);
 })();
