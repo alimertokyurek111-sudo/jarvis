@@ -2,7 +2,8 @@
 // ---------------- 7) "JARVIS" DİYİNCE UYANMA ----------------
 const UYAN_RE = /jarvis|jarvıs|carvis|çarvis|harvis|jarviz/i;
 function sesGirdisi(text){
-  if(wakeMode && window.speechSynthesis && speechSynthesis.speaking) return; // kendi sesini duymasın
+  if(/^(sus|dur|yeter|tamam|sessiz ol|bekle)[\s.!]*$/i.test(text.trim())){ susturKonusma(); return; }
+  if(sesKonusuyorMu() && yankiMi(text)) return; // kendi sesini duymasın
   if(!wakeMode) return handleInput(text);
   if(Date.now() < wakePencere){ wakePencere = Date.now() + 8000; return handleInput(text); }
   if(!UYAN_RE.test(text)) return;
