@@ -19,3 +19,18 @@ ogeler.forEach(([ic, ad, f]) => {
 B.onclick = e => { e.stopPropagation(); M.hidden = !M.hidden; };
 document.addEventListener('click', e => { if(!M.contains(e.target) && e.target !== B) M.hidden = true; });
 })();
+
+/* Üst sekmeler (referanstaki CORE / SYSTEM gibi) */
+(() => {
+const h = document.querySelector('.app header .brand') || document.querySelector('header .brand'); if(!h) return;
+const T = [['Çekirdek', 'anaSohbet'], ['Akıllı Ev', 'akilliEv'], ['Ses', 'sesAyar'], ['Panel', 'genelPanel'], ['Komutlar', 'hizliKomut']];
+const n = document.createElement('nav'); n.className = 'jv-tabs';
+T.forEach(([ad, id], i) => {
+  const b = document.createElement('button'); b.textContent = ad; if(!i) b.className = 'on';
+  b.onclick = () => { n.querySelectorAll('button').forEach(x => x.classList.remove('on')); b.classList.add('on');
+    const e = document.getElementById(id); if(e) e.scrollIntoView({behavior: 'smooth', block: 'center'}); };
+  n.append(b);
+});
+const a = document.createElement('a'); a.href = 'atom.html'; a.textContent = 'Atom Lab'; n.append(a);
+h.insertAdjacentElement('afterend', n);
+})();

@@ -63,3 +63,20 @@ body{background-image:linear-gradient(rgba(92,232,255,.035) 1px,transparent 1px)
   .orb-stage::after{display:none}
   .panel::before,.panel::after{width:12px;height:12px}
 }
+
+/* ===== v3: referans HUD düzeni ===== */
+#handOpenBtn,#handModuleNav,#handModal{display:none!important}
+.jarvis-sidebar{display:none!important}
+.app{grid-template-columns:minmax(0,1fr)!important;grid-template-areas:"header" "content" "footer"!important;max-width:1700px;margin:0 auto;padding:12px 18px 24px!important}
+main{grid-template-columns:minmax(250px,.8fr) minmax(430px,1.7fr) minmax(280px,.95fr)!important}
+.orb-stage{transform:scale(1.28);margin:46px auto 52px!important}
+.state-label{font-size:13px;margin-top:6px}
+.core-wrap{padding-bottom:18px!important}
+.jv-tabs{display:flex;gap:6px;flex-wrap:wrap;margin:0 14px}
+.jv-tabs button,.jv-tabs a{padding:8px 16px;border:1px solid rgba(92,232,255,.28);border-radius:8px;background:rgba(6,34,52,.6);color:#bfefff;font:600 12px Consolas,"Segoe UI",monospace;letter-spacing:2px;text-decoration:none;cursor:pointer;text-transform:uppercase}
+.jv-tabs .on{background:linear-gradient(135deg,#0e6b8c,#0a4660);border-color:#5ce8ff;color:#fff;box-shadow:0 0 14px rgba(92,232,255,.35)}
+.log>div{border:1px solid rgba(255,180,84,.45);background:rgba(255,180,84,.06);border-radius:8px;padding:8px 10px;margin-bottom:8px;color:#ffe2b0}
+#sendBtn{letter-spacing:3px;font-weight:700;border-radius:10px}
+.input-row input{height:46px;font-size:15px}
+@media(max-width:1100px){main{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important}.jv-tabs{display:none}}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)!important}.orb-stage{transform:scale(1);margin:18px auto!important}}
