@@ -1,0 +1,27 @@
+/* JARVIS — arayüz cilası + Merkez penceresi */
+html{scroll-behavior:smooth}
+body{font-family:"Segoe UI",system-ui,sans-serif!important;background:radial-gradient(1100px 650px at 15% -10%,#0b3a56 0,transparent 60%),radial-gradient(900px 600px at 110% 110%,#06314a 0,transparent 55%),#020a12!important;-webkit-font-smoothing:antialiased}
+.panel{background:rgba(7,30,46,.58)!important;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(92,232,255,.16)!important;border-radius:18px!important;box-shadow:0 10px 34px rgba(0,0,0,.38),inset 0 1px 0 rgba(255,255,255,.05)!important}
+.nav-link{border-radius:12px!important;transition:background .2s,transform .2s}
+.nav-link:hover{background:rgba(92,232,255,.1)!important;transform:translateX(3px)}
+button{transition:transform .15s,box-shadow .2s,background .2s,border-color .2s}
+button:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 4px 16px rgba(92,232,255,.22)}
+button:active:not(:disabled){transform:scale(.97)}
+input,textarea,select{border-radius:10px!important;outline:none}
+input:focus,textarea:focus{box-shadow:0 0 0 2px rgba(92,232,255,.35)}
+::-webkit-scrollbar{width:8px;height:8px}::-webkit-scrollbar-thumb{background:rgba(92,232,255,.25);border-radius:8px}::-webkit-scrollbar-track{background:transparent}
+#jvDock{position:fixed;left:16px;bottom:16px;z-index:2147483645;width:50px;height:50px;border-radius:50%;border:1px solid #5ce8ff;background:linear-gradient(145deg,#0a3a55,#06202f);color:#dffaff;font-size:22px;cursor:pointer;box-shadow:0 0 22px rgba(92,232,255,.35)}
+#jvM{position:fixed;inset:0;z-index:2147483644;background:rgba(1,8,14,.72);backdrop-filter:blur(6px);display:grid;place-items:center;padding:14px}
+#jvM[hidden]{display:none}
+.jv-kutu{width:min(680px,100%);max-height:88vh;overflow:auto;background:linear-gradient(160deg,rgba(9,40,60,.96),rgba(4,18,29,.97));border:1px solid rgba(92,232,255,.3);border-radius:20px;padding:16px;color:#d6f4ff;font:14px "Segoe UI",system-ui,sans-serif;box-shadow:0 20px 70px rgba(0,0,0,.6),0 0 40px rgba(92,232,255,.12)}
+.jv-ust{display:flex;justify-content:space-between;align-items:center;letter-spacing:3px;color:#5ce8ff;margin-bottom:10px}
+.jv-kutu button{padding:8px 12px;border:1px solid rgba(92,232,255,.3);border-radius:10px;background:rgba(6,34,52,.8);color:#d6f4ff;cursor:pointer;font:inherit}
+.jv-kutu button.on,.jv-kutu .jv-b{background:linear-gradient(135deg,#0e6b8c,#0a4660);border-color:#5ce8ff}
+.jv-kutu .jv-b.on{box-shadow:0 0 14px rgba(93,242,189,.5);border-color:#5df2bd}
+.jv-sek{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.jv-f{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.jv-f input{flex:1;min-width:120px}
+.jv-kutu input{padding:9px 11px;border:1px solid rgba(92,232,255,.25);background:rgba(2,14,24,.8);color:#e6f9ff;font:inherit}
+.jv-s{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 12px;margin:6px 0;border-radius:12px;background:rgba(92,232,255,.07);border:1px solid rgba(92,232,255,.12)}
+.jv-s.d span{opacity:.45;text-decoration:line-through}.jv-s span{cursor:default;flex:1}.jv-s button{padding:4px 8px}
+.jv-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px}.jv-g label{display:flex;flex-direction:column;gap:3px;text-transform:capitalize;opacity:.95}
+.jv-k{opacity:.65;font-size:12.5px}.jv-kutu h4{margin:14px 0 4px;color:#5ce8ff;letter-spacing:2px;font-weight:600}
