@@ -91,3 +91,13 @@ main{grid-template-columns:minmax(250px,.8fr) minmax(430px,1.7fr) minmax(280px,.
 .orb-stage::before{inset:-12px!important}
 .orb-stage::after{display:none!important}
 @media(max-width:900px){.core-wrap .orb-stage{width:min(100%,260px)!important;height:260px!important;margin:12px auto!important}}
+
+/* ===== v5: genişlik, halka ve taşma ===== */
+body{display:block!important;width:100%!important}
+.app>header,.app>main,.app>footer{width:100%!important;max-width:none!important;box-sizing:border-box;justify-self:stretch}
+main{display:grid;width:100%!important}
+.orb-stage::before,.orb-stage::after{display:none!important}
+.input-row{flex-wrap:wrap!important}
+.input-row input{min-width:0!important;flex:1 1 140px!important}
+.input-row button{flex:0 0 auto}
+.panel{min-width:0;overflow:hidden}
