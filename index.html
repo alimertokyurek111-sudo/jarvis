@@ -9,7 +9,144 @@
 <link rel="stylesheet" href="css/goz.css">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#020a12">
-<link rel="stylesheet" href="hud.css">
+<style>
+/* JARVIS — arayüz cilası + Merkez penceresi */
+html{scroll-behavior:smooth}
+body{font-family:"Segoe UI",system-ui,sans-serif!important;background:radial-gradient(1100px 650px at 15% -10%,#0b3a56 0,transparent 60%),radial-gradient(900px 600px at 110% 110%,#06314a 0,transparent 55%),#020a12!important;-webkit-font-smoothing:antialiased}
+.panel{background:rgba(7,30,46,.58)!important;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(92,232,255,.16)!important;border-radius:18px!important;box-shadow:0 10px 34px rgba(0,0,0,.38),inset 0 1px 0 rgba(255,255,255,.05)!important}
+.nav-link{border-radius:12px!important;transition:background .2s,transform .2s}
+.nav-link:hover{background:rgba(92,232,255,.1)!important;transform:translateX(3px)}
+button{transition:transform .15s,box-shadow .2s,background .2s,border-color .2s}
+button:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 4px 16px rgba(92,232,255,.22)}
+button:active:not(:disabled){transform:scale(.97)}
+input,textarea,select{border-radius:10px!important;outline:none}
+input:focus,textarea:focus{box-shadow:0 0 0 2px rgba(92,232,255,.35)}
+::-webkit-scrollbar{width:8px;height:8px}::-webkit-scrollbar-thumb{background:rgba(92,232,255,.25);border-radius:8px}::-webkit-scrollbar-track{background:transparent}
+#jvDock{position:fixed;left:16px;bottom:16px;z-index:2147483645;width:50px;height:50px;border-radius:50%;border:1px solid #5ce8ff;background:linear-gradient(145deg,#0a3a55,#06202f);color:#dffaff;font-size:22px;cursor:pointer;box-shadow:0 0 22px rgba(92,232,255,.35)}
+#jvM{position:fixed;inset:0;z-index:2147483644;background:rgba(1,8,14,.72);backdrop-filter:blur(6px);display:grid;place-items:center;padding:14px}
+#jvM[hidden]{display:none}
+.jv-kutu{width:min(680px,100%);max-height:88vh;overflow:auto;background:linear-gradient(160deg,rgba(9,40,60,.96),rgba(4,18,29,.97));border:1px solid rgba(92,232,255,.3);border-radius:20px;padding:16px;color:#d6f4ff;font:14px "Segoe UI",system-ui,sans-serif;box-shadow:0 20px 70px rgba(0,0,0,.6),0 0 40px rgba(92,232,255,.12)}
+.jv-ust{display:flex;justify-content:space-between;align-items:center;letter-spacing:3px;color:#5ce8ff;margin-bottom:10px}
+.jv-kutu button{padding:8px 12px;border:1px solid rgba(92,232,255,.3);border-radius:10px;background:rgba(6,34,52,.8);color:#d6f4ff;cursor:pointer;font:inherit}
+.jv-kutu button.on,.jv-kutu .jv-b{background:linear-gradient(135deg,#0e6b8c,#0a4660);border-color:#5ce8ff}
+.jv-kutu .jv-b.on{box-shadow:0 0 14px rgba(93,242,189,.5);border-color:#5df2bd}
+.jv-sek{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.jv-f{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.jv-f input{flex:1;min-width:120px}
+.jv-kutu input{padding:9px 11px;border:1px solid rgba(92,232,255,.25);background:rgba(2,14,24,.8);color:#e6f9ff;font:inherit}
+.jv-s{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 12px;margin:6px 0;border-radius:12px;background:rgba(92,232,255,.07);border:1px solid rgba(92,232,255,.12)}
+.jv-s.d span{opacity:.45;text-decoration:line-through}.jv-s span{cursor:default;flex:1}.jv-s button{padding:4px 8px}
+.jv-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px}.jv-g label{display:flex;flex-direction:column;gap:3px;text-transform:capitalize;opacity:.95}
+.jv-k{opacity:.65;font-size:12.5px}.jv-kutu h4{margin:14px 0 4px;color:#5ce8ff;letter-spacing:2px;font-weight:600}
+
+/* ===== HUD görünümü (ana ekran) ===== */
+body{background-image:linear-gradient(rgba(92,232,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(92,232,255,.035) 1px,transparent 1px),radial-gradient(1100px 650px at 15% -10%,#0b3a56 0,transparent 60%),radial-gradient(900px 600px at 110% 110%,#06314a 0,transparent 55%)!important;background-size:42px 42px,42px 42px,auto,auto!important;background-color:#020a12!important}
+.app>header,header{background:linear-gradient(180deg,rgba(8,36,54,.85),rgba(4,20,32,.6))!important;border:1px solid rgba(92,232,255,.2)!important;border-radius:14px!important;backdrop-filter:blur(12px);box-shadow:0 0 24px rgba(92,232,255,.08)}
+.brand-text{letter-spacing:4px;text-shadow:0 0 14px rgba(92,232,255,.6)}
+.panel{position:relative}
+.panel::before,.panel::after{content:"";position:absolute;width:16px;height:16px;pointer-events:none;border:2px solid #5ce8ff;opacity:.8}
+.panel::before{top:-1px;left:-1px;border-right:0;border-bottom:0;border-top-left-radius:18px}
+.panel::after{bottom:-1px;right:-1px;border-left:0;border-top:0;border-bottom-right-radius:18px}
+.panel h3,.panel h2{letter-spacing:3px;text-transform:uppercase;font-size:12.5px;color:#5ce8ff}
+.orb-stage{filter:drop-shadow(0 0 28px rgba(92,232,255,.38))}
+.orb-stage::before,.orb-stage::after{content:"";position:absolute;border-radius:50%;pointer-events:none}
+.orb-stage::before{inset:-16px;border:1px dashed rgba(92,232,255,.3);animation:jvspin 26s linear infinite}
+.orb-stage::after{inset:-34px;border:1px dotted rgba(93,242,189,.25);animation:jvspin 40s linear infinite reverse}
+@keyframes jvspin{to{transform:rotate(360deg)}}
+.state-label{letter-spacing:6px;text-transform:uppercase;text-shadow:0 0 14px rgba(92,232,255,.7)}
+.transcript-box{background:rgba(2,16,26,.7)!important;border:1px solid rgba(92,232,255,.18)!important;border-left:3px solid #ffb454!important;border-radius:12px!important;font-family:Consolas,"Segoe UI",monospace}
+.jarvis-sidebar{background:rgba(5,24,38,.7)!important;border:1px solid rgba(92,232,255,.16)!important;border-radius:16px!important;backdrop-filter:blur(12px)}
+.nav-link.active{background:rgba(92,232,255,.14)!important;box-shadow:inset 3px 0 0 #5ce8ff}
+#jvDock,#gozDock,#elDock{display:none!important}
+#jvMenuBtn{position:fixed;left:12px;top:50%;transform:translateY(-50%);z-index:2147483645;width:44px;height:44px;border-radius:50%;border:1px solid #5ce8ff;background:linear-gradient(145deg,#0a3a55,#06202f);color:#dffaff;font-size:24px;line-height:1;cursor:pointer;box-shadow:0 0 20px rgba(92,232,255,.35)}
+#jvMenu{position:fixed;left:64px;top:50%;transform:translateY(-50%);z-index:2147483645;display:flex;flex-direction:column;gap:6px;padding:10px;min-width:190px;background:rgba(4,22,35,.96);border:1px solid rgba(92,232,255,.3);border-radius:16px;backdrop-filter:blur(14px);box-shadow:0 12px 40px rgba(0,0,0,.55)}
+#jvMenu[hidden]{display:none}
+#jvMenu a,#jvMenu button{display:flex;gap:10px;align-items:center;padding:10px 12px;border:1px solid transparent;border-radius:10px;background:transparent;color:#d6f4ff;font:14px "Segoe UI",system-ui,sans-serif;cursor:pointer;text-decoration:none;text-align:left}
+#jvMenu a:hover,#jvMenu button:hover{background:rgba(92,232,255,.12);border-color:rgba(92,232,255,.3)}
+@media(max-width:900px){
+  .jarvis-sidebar{display:none!important}
+  .app{grid-template-columns:minmax(0,1fr)!important;grid-template-areas:"header" "content" "footer"!important;padding:10px 10px 90px!important}
+  #jvMenuBtn{top:auto;bottom:18px;transform:none;left:14px}
+  #jvMenu{top:auto;bottom:70px;left:14px;transform:none}
+  #gozPanel,#elPanel{left:12px!important;right:12px!important;width:auto!important;bottom:76px!important;max-height:68vh;overflow:auto}
+}
+@media(max-width:620px){
+  .status-cluster .status-item:not(#clock){display:none}
+  .brand-text{letter-spacing:2px}
+  .orb-stage::after{display:none}
+  .panel::before,.panel::after{width:12px;height:12px}
+}
+
+/* ===== v3: referans HUD düzeni ===== */
+#handOpenBtn,#handModuleNav,#handModal{display:none!important}
+.jarvis-sidebar{display:none!important}
+.app{grid-template-columns:minmax(0,1fr)!important;grid-template-areas:"header" "content" "footer"!important;max-width:1700px;margin:0 auto;padding:12px 18px 24px!important}
+main{grid-template-columns:minmax(250px,.8fr) minmax(430px,1.7fr) minmax(280px,.95fr)!important}
+.orb-stage{transform:scale(1.28);margin:46px auto 52px!important}
+.state-label{font-size:13px;margin-top:6px}
+.core-wrap{padding-bottom:18px!important}
+.jv-tabs{display:flex;gap:6px;flex-wrap:wrap;margin:0 14px}
+.jv-tabs button,.jv-tabs a{padding:8px 16px;border:1px solid rgba(92,232,255,.28);border-radius:8px;background:rgba(6,34,52,.6);color:#bfefff;font:600 12px Consolas,"Segoe UI",monospace;letter-spacing:2px;text-decoration:none;cursor:pointer;text-transform:uppercase}
+.jv-tabs .on{background:linear-gradient(135deg,#0e6b8c,#0a4660);border-color:#5ce8ff;color:#fff;box-shadow:0 0 14px rgba(92,232,255,.35)}
+.log>div{border:1px solid rgba(255,180,84,.45);background:rgba(255,180,84,.06);border-radius:8px;padding:8px 10px;margin-bottom:8px;color:#ffe2b0}
+#sendBtn{letter-spacing:3px;font-weight:700;border-radius:10px}
+.input-row input{height:46px;font-size:15px}
+@media(max-width:1100px){main{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important}.jv-tabs{display:none}}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)!important}.orb-stage{transform:scale(1);margin:18px auto!important}}
+
+/* ===== v4: taşma ve genişlik düzeltmeleri ===== */
+.app{width:100%!important;max-width:1700px!important;margin:0 auto!important;box-sizing:border-box}
+.app>header{width:100%!important;box-sizing:border-box;flex-wrap:wrap}
+@media(min-width:901px){.app{padding-left:76px!important}}
+.orb-stage{transform:none!important}
+.core-wrap{overflow:hidden!important}
+.core-wrap .orb-stage{width:min(100%,330px)!important;height:330px!important;margin:22px auto 26px!important}
+.orb-stage::before{inset:-12px!important}
+.orb-stage::after{display:none!important}
+@media(max-width:900px){.core-wrap .orb-stage{width:min(100%,260px)!important;height:260px!important;margin:12px auto!important}}
+
+/* ===== v5: genişlik, halka ve taşma ===== */
+body{display:block!important;width:100%!important}
+.app>header,.app>main,.app>footer{width:100%!important;max-width:none!important;box-sizing:border-box;justify-self:stretch}
+main{display:grid;width:100%!important}
+.orb-stage::before,.orb-stage::after{display:none!important}
+.input-row{flex-wrap:wrap!important}
+.input-row input{min-width:0!important;flex:1 1 140px!important}
+.input-row button{flex:0 0 auto}
+.panel{min-width:0;overflow:hidden}
+
+/* ===== v6: .app ızgarasını bırak, dikey diz ===== */
+.app{display:flex!important;flex-direction:column!important;gap:14px!important}
+.app>header,.app>main,.app>footer{width:100%!important;flex:0 0 auto}
+main{grid-template-columns:minmax(260px,.85fr) minmax(0,1.7fr) minmax(300px,.95fr)!important}
+@media(max-width:1100px){main{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important}}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)!important}}
+
+/* ===== v7: büyük orb ===== */
+.core-wrap .orb-stage{width:min(100%,400px)!important;height:400px!important;margin:26px auto 30px!important}
+@media(max-width:900px){.core-wrap .orb-stage{width:min(100%,270px)!important;height:270px!important}}
+
+/* ===== v8: tek ekrana sığan HUD (masaüstü) ===== */
+@media(min-width:1101px){
+ html,body{height:100%!important;overflow:hidden!important}
+ .app{height:100vh!important;min-height:0!important;max-width:none!important;padding:10px 14px 10px 70px!important;gap:10px!important}
+ .app>header{flex:0 0 auto!important;padding:8px 14px!important}
+ .app>footer{display:none!important}
+ .app>main{flex:1 1 0!important;min-height:0!important;gap:10px!important;grid-template-columns:300px minmax(0,1fr) 285px 285px!important;grid-template-rows:minmax(0,.8fr) minmax(0,1.3fr) minmax(0,.8fr)!important;grid-template-areas:"home core dashboard comms" "voice core dashboard comms" "commands core dashboard comms"!important}
+ #akilliEv{grid-area:home!important}#anaSohbet{grid-area:core!important}#genelPanel{grid-area:dashboard!important}#sesAyar{grid-area:voice!important}#hizliKomut{grid-area:commands!important}#commsPanel{grid-area:comms!important}
+ .app>main>.panel{overflow:auto!important;min-height:0!important;padding:12px 14px!important}
+ #anaSohbet{display:flex!important;flex-direction:column!important;overflow:hidden!important}
+ #anaSohbet .orb-stage,.core-wrap .orb-stage{width:min(52vh,560px)!important;height:min(52vh,560px)!important;margin:auto!important;flex:0 0 auto}
+ #anaSohbet .transcript-box{max-height:15vh;overflow:auto}
+ .ses-kart{padding:7px 9px!important}.ses-kart small{font-size:11px}
+ .ses-modelleri{gap:6px!important}
+}
+
+/* ===== v9: kayıt sütunu tam boy ===== */
+#commsPanel{display:flex!important;flex-direction:column!important}
+#commsPanel #log{max-height:none!important;height:auto!important;flex:1 1 0;min-height:0;overflow:auto!important}
+#commsPanel #log>div{font-size:13px}
+
+</style>
 </head>
 <body>
 

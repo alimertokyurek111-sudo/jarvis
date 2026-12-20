@@ -34,3 +34,14 @@ T.forEach(([ad, id], i) => {
 const a = document.createElement('a'); a.href = 'atom.html'; a.textContent = 'Atom Lab'; n.append(a);
 h.insertAdjacentElement('afterend', n);
 })();
+
+/* Etkileşim kaydını ayrı sütuna taşı (referanstaki COMMS LOG gibi) */
+(() => {
+try{
+  const gp = document.getElementById('genelPanel'), lg = document.getElementById('log'), main = document.querySelector('.app > main');
+  if(!gp || !lg || !main || document.getElementById('commsPanel')) return;
+  const bas = [...gp.children].find(e => e !== lg && !e.contains(lg) && /etkileşim/i.test(e.textContent) && e.textContent.length < 40);
+  const sec = document.createElement('section'); sec.className = 'panel'; sec.id = 'commsPanel';
+  if(bas) sec.append(bas); sec.append(lg); main.append(sec);
+}catch(e){ console.warn(e); }
+})();
