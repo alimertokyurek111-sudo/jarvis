@@ -25,3 +25,41 @@ input:focus,textarea:focus{box-shadow:0 0 0 2px rgba(92,232,255,.35)}
 .jv-s.d span{opacity:.45;text-decoration:line-through}.jv-s span{cursor:default;flex:1}.jv-s button{padding:4px 8px}
 .jv-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px}.jv-g label{display:flex;flex-direction:column;gap:3px;text-transform:capitalize;opacity:.95}
 .jv-k{opacity:.65;font-size:12.5px}.jv-kutu h4{margin:14px 0 4px;color:#5ce8ff;letter-spacing:2px;font-weight:600}
+
+/* ===== HUD görünümü (ana ekran) ===== */
+body{background-image:linear-gradient(rgba(92,232,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(92,232,255,.035) 1px,transparent 1px),radial-gradient(1100px 650px at 15% -10%,#0b3a56 0,transparent 60%),radial-gradient(900px 600px at 110% 110%,#06314a 0,transparent 55%)!important;background-size:42px 42px,42px 42px,auto,auto!important;background-color:#020a12!important}
+.app>header,header{background:linear-gradient(180deg,rgba(8,36,54,.85),rgba(4,20,32,.6))!important;border:1px solid rgba(92,232,255,.2)!important;border-radius:14px!important;backdrop-filter:blur(12px);box-shadow:0 0 24px rgba(92,232,255,.08)}
+.brand-text{letter-spacing:4px;text-shadow:0 0 14px rgba(92,232,255,.6)}
+.panel{position:relative}
+.panel::before,.panel::after{content:"";position:absolute;width:16px;height:16px;pointer-events:none;border:2px solid #5ce8ff;opacity:.8}
+.panel::before{top:-1px;left:-1px;border-right:0;border-bottom:0;border-top-left-radius:18px}
+.panel::after{bottom:-1px;right:-1px;border-left:0;border-top:0;border-bottom-right-radius:18px}
+.panel h3,.panel h2{letter-spacing:3px;text-transform:uppercase;font-size:12.5px;color:#5ce8ff}
+.orb-stage{filter:drop-shadow(0 0 28px rgba(92,232,255,.38))}
+.orb-stage::before,.orb-stage::after{content:"";position:absolute;border-radius:50%;pointer-events:none}
+.orb-stage::before{inset:-16px;border:1px dashed rgba(92,232,255,.3);animation:jvspin 26s linear infinite}
+.orb-stage::after{inset:-34px;border:1px dotted rgba(93,242,189,.25);animation:jvspin 40s linear infinite reverse}
+@keyframes jvspin{to{transform:rotate(360deg)}}
+.state-label{letter-spacing:6px;text-transform:uppercase;text-shadow:0 0 14px rgba(92,232,255,.7)}
+.transcript-box{background:rgba(2,16,26,.7)!important;border:1px solid rgba(92,232,255,.18)!important;border-left:3px solid #ffb454!important;border-radius:12px!important;font-family:Consolas,"Segoe UI",monospace}
+.jarvis-sidebar{background:rgba(5,24,38,.7)!important;border:1px solid rgba(92,232,255,.16)!important;border-radius:16px!important;backdrop-filter:blur(12px)}
+.nav-link.active{background:rgba(92,232,255,.14)!important;box-shadow:inset 3px 0 0 #5ce8ff}
+#jvDock,#gozDock,#elDock{display:none!important}
+#jvMenuBtn{position:fixed;left:12px;top:50%;transform:translateY(-50%);z-index:2147483645;width:44px;height:44px;border-radius:50%;border:1px solid #5ce8ff;background:linear-gradient(145deg,#0a3a55,#06202f);color:#dffaff;font-size:24px;line-height:1;cursor:pointer;box-shadow:0 0 20px rgba(92,232,255,.35)}
+#jvMenu{position:fixed;left:64px;top:50%;transform:translateY(-50%);z-index:2147483645;display:flex;flex-direction:column;gap:6px;padding:10px;min-width:190px;background:rgba(4,22,35,.96);border:1px solid rgba(92,232,255,.3);border-radius:16px;backdrop-filter:blur(14px);box-shadow:0 12px 40px rgba(0,0,0,.55)}
+#jvMenu[hidden]{display:none}
+#jvMenu a,#jvMenu button{display:flex;gap:10px;align-items:center;padding:10px 12px;border:1px solid transparent;border-radius:10px;background:transparent;color:#d6f4ff;font:14px "Segoe UI",system-ui,sans-serif;cursor:pointer;text-decoration:none;text-align:left}
+#jvMenu a:hover,#jvMenu button:hover{background:rgba(92,232,255,.12);border-color:rgba(92,232,255,.3)}
+@media(max-width:900px){
+  .jarvis-sidebar{display:none!important}
+  .app{grid-template-columns:minmax(0,1fr)!important;grid-template-areas:"header" "content" "footer"!important;padding:10px 10px 90px!important}
+  #jvMenuBtn{top:auto;bottom:18px;transform:none;left:14px}
+  #jvMenu{top:auto;bottom:70px;left:14px;transform:none}
+  #gozPanel,#elPanel{left:12px!important;right:12px!important;width:auto!important;bottom:76px!important;max-height:68vh;overflow:auto}
+}
+@media(max-width:620px){
+  .status-cluster .status-item:not(#clock){display:none}
+  .brand-text{letter-spacing:2px}
+  .orb-stage::after{display:none}
+  .panel::before,.panel::after{width:12px;height:12px}
+}
